@@ -205,7 +205,11 @@ const fetchMappingStructure = async (
       !parsed ||
       !parsed.items ||
       !Array.isArray(parsed.items) ||
-      !parsed.items.every((item) => typeof item.source === "string")
+      !parsed.items.every(
+        (item) =>
+          typeof item.source === "string" &&
+          typeof item.cellIndex === "number"
+      )
     ) {
       t("error", "Python 返回数据格式错误");
       return null;
@@ -225,7 +229,7 @@ const mappingOutputSchema = `{"items":Array<{"id":string,"translation":string}>}
 
 const fetchMapping = async (
   language: string,
-  source: Array<{ id: string; source: string }>,
+  source: Array<{ id: string; source: string; cellIndex: number }>,
   data: string[][],
   _llmParams?: LLMParams
 ): Promise<MappingOutputSchema | null> => {

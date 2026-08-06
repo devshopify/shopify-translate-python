@@ -32,4 +32,3 @@ desktop.ini
 .env.local
 .env.*.local
 
-# 说明：dist/ 保留提交（按需求不忽略）

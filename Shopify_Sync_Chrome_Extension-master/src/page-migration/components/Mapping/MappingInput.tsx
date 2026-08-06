@@ -31,6 +31,14 @@ export const MappingInput: React.FC = () => {
   const [fieldRange, setFieldRange] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // 简单的清洗函数
+  const cleanFieldRange = (value: string) => {
+    return value
+      .replace(/：/g, ':') // 中文冒号转英文
+      .toUpperCase()       // 转大写
+      .replace(/\s/g, ''); // 去空格
+  };
+
   useEffect(() => {
     if (!hasOriginMappings) {
       setLang(DEFAULT_ORIGIN_LANG);
@@ -42,10 +50,14 @@ export const MappingInput: React.FC = () => {
   const handleSubmit = async () => {
     if (!file) return t('error', '请先上传 Excel 文件');
     if (!lang.trim()) return t('error', '请输入语种名称');
-    if (!fieldRange.trim()) return t('error', '请输入 Excel 文案范围');
+    
+    // ⭐ 关键：在提交时才清洗，保证输入过程不被干扰
+    const cleanedRange = cleanFieldRange(fieldRange);
+    if (!cleanedRange.trim()) return t('error', '请输入 Excel 文案范围');
 
     setLoading(true);
-    const result = await useParseExcel(file, sheetIndex, fieldRange);
+    // ⭐ 使用清洗后的值
+    const result = await useParseExcel(file, sheetIndex, cleanedRange);
     if (!hasOriginMappings) {
       const mappingStructure = await fetchMappingStructure(result, llmParams);
       if (mappingStructure) {
@@ -55,6 +67,7 @@ export const MappingInput: React.FC = () => {
       const source = mappingTranslations.map((t) => ({
         id: t.id,
         source: t.source,
+        cellIndex: t.cellIndex,
       }));
       const mappingResult = await fetchMapping(lang, source, result, llmParams);
       if (mappingResult) {
@@ -131,9 +144,14 @@ export const MappingInput: React.FC = () => {
         </InputGroupAddon>
         <InputGroupInput
           value={fieldRange}
-          onChange={(e) =>
-            setFieldRange(e.target.value.toUpperCase().replace(/\s/g, ''))
-          }
+          onChange={(e) => {
+            // 输入时只存原值，不做任何替换，绝对不干扰 IME
+            setFieldRange(e.target.value);
+          }}
+          onBlur={(e) => {
+            // 失焦时（输入法已关）做一次清洗，让界面显示规范化后的值
+            setFieldRange(cleanFieldRange(e.target.value));
+          }}
         />
       </InputGroup>
       {hasOriginMappings ? <MappingPrompt /> : <StructurePrompt />}

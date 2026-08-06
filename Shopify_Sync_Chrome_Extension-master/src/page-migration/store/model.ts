@@ -61,6 +61,7 @@ export interface StatusOutputSchema {
 export interface StructureOutputSchema {
   items: Array<{
     source: string;
+    cellIndex: number;
   }>;
 }
 
@@ -89,6 +90,7 @@ export interface TranslationUnit {
   id: string;
   source: string;
   checked: boolean;
+  cellIndex: number; // 该条 source 来自原始 Excel 的第几行（单元格），用于映射时按行对齐
 
   translations: {
     [languagesId: string]: {

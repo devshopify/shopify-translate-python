@@ -56,6 +56,7 @@ export const createMappingSlice: SliceCreator<MappingSlice> = (set) => ({
           id: genID(),
           checked: false,
           source: item.source,
+          cellIndex: item.cellIndex,
           translations: {},
         }));
       })
@@ -83,6 +84,7 @@ export const createMappingSlice: SliceCreator<MappingSlice> = (set) => ({
           id: genID(),
           checked: false,
           source: '',
+          cellIndex: -1, // 手动新增的行没有对应 Excel 单元格，用 -1 标记
           translations: translation,
         };
 
@@ -116,39 +118,68 @@ export const createMappingSlice: SliceCreator<MappingSlice> = (set) => ({
             });
         }
 
-        s.mappingTranslations = s.mappingTranslations?.map((t) => {
-          if (mappings) {
-            const m = mappings.items.find((m) => m.id === t.id);
-            if (m) {
+        if (mappings) {
+          const mappingMap = new Map(
+            mappings.items.map((m) => [m.id, m.translation])
+          );
+
+          // 更新已有行：按 id 匹配
+          s.mappingTranslations = s.mappingTranslations?.map((t) => {
+            if (mappingMap.has(t.id)) {
               return {
                 ...t,
                 translations: {
                   ...t.translations,
                   [language]: {
-                    text: m.translation,
+                    text: mappingMap.get(t.id) as string,
                     checked: false,
                   },
                 },
               };
             }
             return t;
-          }
+          });
 
-          if (t.translations?.[language]) {
-            return t;
+          // 追加 store 里没有的行（小语种单元格内多出的溢出行，原始列留空）
+          if (s.mappingTranslations) {
+            const existingIds = new Set(
+              s.mappingTranslations.map((t) => t.id)
+            );
+            for (const m of mappings.items) {
+              if (!existingIds.has(m.id)) {
+                s.mappingTranslations.push({
+                  id: m.id,
+                  checked: false,
+                  source: '',
+                  cellIndex: -1,
+                  translations: {
+                    [language]: {
+                      text: m.translation,
+                      checked: false,
+                    },
+                  },
+                });
+              }
+            }
           }
+        } else {
+          s.mappingTranslations = s.mappingTranslations?.map((t) => {
+            if (t.translations?.[language]) {
+              return t;
+            }
 
-          return {
-            ...t,
-            translations: {
-              ...t.translations,
-              [language]: {
-                text: '',
-                checked: false,
+            return {
+              ...t,
+              translations: {
+                ...t.translations,
+                [language]: {
+                  text: '',
+                  checked: false,
+                },
               },
-            },
-          };
-        });
+            };
+          });
+        }
       })
     );
   },

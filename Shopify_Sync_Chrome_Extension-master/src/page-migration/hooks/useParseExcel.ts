@@ -11,11 +11,12 @@ const decodeCell = (addr: string) => {
 };
 
 const parseFieldRange = (range: string) => {
-  const [start, end] = range.split(':');
+  // 兼容中文全角冒号 "：" 和首尾空格
+  const [start, end] = range.replace(/：/g, ':').trim().split(':');
   if (!start || !end) throw new Error(`Invalid fieldRange: ${range}`);
   return {
-    start: decodeCell(start),
-    end: decodeCell(end),
+    start: decodeCell(start.trim()),
+    end: decodeCell(end.trim()),
   };
 };
 

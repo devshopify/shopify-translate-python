@@ -20,8 +20,7 @@ import { useStore } from '../../store';
 const DEFAULT_ORIGIN_LANG = 'original';
 
 export const MappingInput: React.FC = () => {
-  const { mappingTranslations, llmParams, setStructure, setMapping } =
-    useStore();
+  const { mappingTranslations, setStructure, setMapping } = useStore();
 
   const hasOriginMappings =
     Array.isArray(mappingTranslations) && mappingTranslations.length > 0;
@@ -59,7 +58,7 @@ export const MappingInput: React.FC = () => {
     // ⭐ 使用清洗后的值
     const result = await useParseExcel(file, sheetIndex, cleanedRange);
     if (!hasOriginMappings) {
-      const mappingStructure = await fetchMappingStructure(result, llmParams);
+      const mappingStructure = await fetchMappingStructure(result);
       if (mappingStructure) {
         setStructure(mappingStructure);
       }
@@ -69,7 +68,7 @@ export const MappingInput: React.FC = () => {
         source: t.source,
         cellIndex: t.cellIndex,
       }));
-      const mappingResult = await fetchMapping(lang, source, result, llmParams);
+      const mappingResult = await fetchMapping(lang, source, result);
       if (mappingResult) {
         setMapping(lang, mappingResult);
       }
@@ -77,10 +76,6 @@ export const MappingInput: React.FC = () => {
 
     setLoading(false);
   };
-
-  if (!llmParams.status) {
-    return null;
-  }
 
   return (
     <div className="space-y-4 py-2">

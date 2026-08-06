@@ -27,6 +27,12 @@ desktop.ini
 *.log
 *.tmp
 
+# ===== Python 打包产物 =====
+mapping-python/dist/
+mapping-python/build/
+mapping-python/*.spec
+*.exe
+
 # ===== 环境变量 =====
 .env
 .env.local

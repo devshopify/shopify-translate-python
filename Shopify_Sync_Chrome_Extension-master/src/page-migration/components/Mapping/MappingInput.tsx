@@ -15,7 +15,7 @@ import {
 import { LoaderCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../store';
-import { MappingPrompt, StructurePrompt } from '../LLM/LLMPromptField';
+//import { MappingPrompt, StructurePrompt } from '../LLM/LLMPromptField';
 
 const DEFAULT_ORIGIN_LANG = 'original';
 

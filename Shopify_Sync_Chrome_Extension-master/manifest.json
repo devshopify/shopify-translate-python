@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "ShopifySyncChromeExtension",
+  "name": "Python-ShopifySyncChromeExtension",
   "version": "0.0.1",
   "description": "Concatenating URLs and copy translations are stupid.",
   "icons": {
@@ -11,7 +11,7 @@
     "128": "icons/icon.png"
   },
   "action": {
-    "default_title": "Shopify Sync Chrome Extension",
+    "default_title": "Python-Shopify Sync Chrome Extension",
     "default_icon": "icons/icon.png",
     "default_popup": "popup/index.html"
   },

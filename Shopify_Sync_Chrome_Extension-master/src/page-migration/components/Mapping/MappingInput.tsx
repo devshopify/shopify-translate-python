@@ -154,10 +154,10 @@ export const MappingInput: React.FC = () => {
           }}
         />
       </InputGroup>
-      {hasOriginMappings ? <MappingPrompt /> : <StructurePrompt />}
+      {/*{hasOriginMappings ? <MappingPrompt /> : <StructurePrompt />}*/}
       <Button className="w-full" onClick={handleSubmit} disabled={loading}>
-        {loading ? <LoaderCircle className="animate-spin" /> : '解析'}
+        {loading ? <LoaderCircle className="animate-spin" /> : 'Python解析'}
       </Button>
     </div>
-  );
+  );  
 };

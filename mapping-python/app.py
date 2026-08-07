@@ -120,3 +120,38 @@ def mapping(req: MappingRequest):
     return {
         "items": items
     }
+
+
+if __name__ == "__main__":
+    import sys
+    try:
+        import uvicorn
+    except ImportError as e:
+        print(f"[错误] 缺少依赖: {e}")
+        print("请先执行: pip install fastapi uvicorn pydantic")
+        input("\n按 Enter 键退出...")
+        sys.exit(1)
+
+    # 依次尝试端口 8000, 8001, 8002，防止端口占用闪退
+    ports_to_try = [8000, 8001, 8002]
+    last_error = None
+    for port in ports_to_try:
+        try:
+            print(f"[启动] 尝试端口 {port}...")
+            uvicorn.run(app, host="127.0.0.1", port=port)
+            # 正常退出（用户 Ctrl+C 之类）
+            break
+        except OSError as e:
+            # WinError 10048 = 端口已占用
+            last_error = e
+            print(f"[警告] 端口 {port} 已占用，尝试下一个...")
+            continue
+        except Exception as e:
+            last_error = e
+            break
+
+    if last_error is not None:
+        print(f"\n[错误] 启动失败: {last_error}")
+        print(f"[错误] 类型: {type(last_error).__name__}")
+        input("\n按 Enter 键退出...")
+        sys.exit(1)
